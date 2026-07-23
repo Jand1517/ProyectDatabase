@@ -1,0 +1,8 @@
+Datos de demostracion - Cafe Aroma
+
+- sql_50_registros.sql: 50 filas SQL (10 categorias y 40 productos).
+- mongodb_carritos_2000.jsonl: 2,000 documentos.
+- mongodb_ordenes_7000.jsonl: 7,000 documentos.
+- mongodb_resenas_1000.jsonl: 1,000 documentos.
+
+Total NoSQL: 10,000 documentos JSON Lines. Los producto_id referencian los productos del archivo SQL. No se inserto ningun dato en las bases de datos.
