@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}Menu - Cafe Aroma{% endblock %}
+{% block body %}
+<!-- Top App Bar -->
+<header class="top-app-bar">
+    <div style="display:flex;align-items:center;gap:12px;">
+        <span class="material-symbols-outlined icon-fill" style="color:var(--md-primary);font-size:32px;">coffee</span>
+        <div>
+            <h1 style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:20px;color:var(--md-primary);margin:0;letter-spacing:0.02em;">CAFE AROMA</h1>
+        </div>
+    </div>
+    <nav style="display:flex;align-items:center;gap:8px;">
+        <a href="{{ url_for('cliente.menu') }}" class="nav-item active" style="padding:8px 16px;">
+            <span class="material-symbols-outlined" style="font-size:20px;">restaurant_menu</span> Menu
+        </a>
+        <a href="{{ url_for('cliente.resena') }}" class="nav-item" style="padding:8px 16px;">
+            <span class="material-symbols-outlined" style="font-size:20px;">rate_review</span> Resenas
+        </a>
+        <a href="{{ url_for('cliente.carrito') }}" class="nav-item" style="padding:8px 16px;">
+            <span class="material-symbols-outlined" style="font-size:20px;">shopping_cart</span> Carrito
+        </a>
+        <div style="width:1px;height:24px;background:var(--md-outline-variant);margin:0 4px;"></div>
+        <a href="{{ url_for('personal.login') }}" class="btn-tonal" style="text-decoration:none;padding:8px 20px;">
+            <span class="material-symbols-outlined" style="font-size:18px;">lock</span> Personal
+        </a>
+    </nav>
+</header>
+
+<!-- Main Content -->
+<main style="max-width:1200px;margin:0 auto;padding:32px 24px;">
+
+    <!-- Header Section -->
+    <div style="margin-bottom:32px;">
+        <h2 style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:32px;color:var(--md-on-surface);margin:0 0 8px 0;">Nuestro Menu</h2>
+        <p style="font-size:16px;color:var(--md-on-surface-variant);margin:0;">Descubre nuestros cafes de especialidad y postres artesanales</p>
+    </div>
+
+    <!-- Category Chips -->
+    <div style="display:flex;gap:8px;margin-bottom:32px;flex-wrap:wrap;">
+        <a href="{{ url_for('cliente.menu') }}" class="chip {{ 'active' if not cat_actual }}">Todos</a>
+        {% for cat in categorias %}
+        <a href="{{ url_for('cliente.menu', categoria=cat.id) }}" class="chip {{ 'active' if cat_actual == cat.id }}">{{ cat.nombre }}</a>
+        {% endfor %}
+    </div>
+
+    <!-- Product Grid -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;">
+        {% for prod in productos %}
+        <div class="card-outlined elevation-1" style="padding:0;overflow:hidden;transition:box-shadow 0.2s,transform 0.2s;" onmouseenter="this.classList.add('elevation-2');this.classList.remove('elevation-1')" onmouseleave="this.classList.add('elevation-1');this.classList.remove('elevation-2')">
+            <!-- Product Image -->
+            <div style="height:180px;background:linear-gradient(135deg,var(--md-primary-container),var(--md-secondary-container));display:flex;align-items:center;justify-content:center;">
+                {% if prod.imagen %}
+                <img src="{{ url_for('personal.uploaded_file', filename=prod.imagen) }}" alt="{{ prod.nombre }}" style="width:100%;height:100%;object-fit:cover;">
+                {% else %}
+                <span class="material-symbols-outlined icon-fill" style="font-size:64px;color:var(--md-primary);opacity:0.5;">coffee</span>
+                {% endif %}
+            </div>
+            <!-- Product Info -->
+            <div style="padding:20px;">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+                    <h3 style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:18px;color:var(--md-on-surface);margin:0;">{{ prod.nombre }}</h3>
+                    <span style="background:var(--md-secondary-container);color:var(--md-on-secondary-container);font-size:11px;font-weight:600;padding:4px 10px;border-radius:100px;letter-spacing:0.02em;">{{ prod.categoria }}</span>
+                </div>
+                <p style="font-size:14px;color:var(--md-on-surface-variant);margin:0 0 16px 0;line-height:1.5;">{{ prod.descripcion }}</p>
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:24px;color:var(--md-primary);">${{ "%.2f"|format(prod.precio) }}</span>
+                    <button onclick="addToCart({{ prod.id }})" class="btn-filled" style="padding:10px 20px;">
+                        <span class="material-symbols-outlined icon-fill" style="font-size:20px;">add_shopping_cart</span>
+                        Agregar
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if not productos %}
+    <div style="text-align:center;padding:80px 20px;color:var(--md-on-surface-variant);">
+        <span class="material-symbols-outlined" style="font-size:80px;display:block;margin-bottom:16px;opacity:0.3;">coffee</span>
+        <p style="font-size:18px;margin:0;">No hay productos disponibles</p>
+    </div>
+    {% endif %}
+
+</main>
+
+<!-- Footer -->
+<footer style="background:var(--md-surface-container);border-top:1px solid var(--md-outline-variant);padding:24px;text-align:center;color:var(--md-on-surface-variant);font-size:14px;">
+    &copy; 2026 Cafe Aroma. Todos los derechos reservados.
+</footer>
+
+<!-- Toast Container -->
+<div id="toast-container" style="position:fixed;bottom:24px;right:24px;z-index:300;display:flex;flex-direction:column;gap:8px;"></div>
+
+<script>
+function showToast(msg, type) {
+    const c = document.getElementById('toast-container');
+    const t = document.createElement('div');
+    t.style.cssText = `padding:16px 24px;border-radius:12px;font-size:14px;font-weight:500;display:flex;align-items:center;gap:8px;animation:slideIn 0.3s ease;${type === 'success' ? 'background:#D1FAE5;color:#065F46;' : 'background:#FFDAD6;color:#410002;'}`;
+    t.innerHTML = `<span class="material-symbols-outlined" style="font-size:20px;">${type === 'success' ? 'check_circle' : 'error'}</span>${msg}`;
+    c.appendChild(t);
+    setTimeout(() => { t.style.opacity = '0'; t.style.transition = 'opacity 0.3s'; setTimeout(() => t.remove(), 300); }, 3000);
+}
+
+async function addToCart(productoId) {
+    const res = await fetch('/api/cart/add', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({producto_id: productoId})
+    });
+    if (res.ok) {
+        showToast('Producto agregado al carrito', 'success');
+    } else {
+        showToast('Error al agregar producto', 'error');
+    }
+}
+</script>
+
+<style>
+@keyframes slideIn {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+</style>
+{% endblock %}

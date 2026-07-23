@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Resenas - Cafe Aroma{% endblock %}
+{% block body %}
+<header class="top-app-bar">
+    <div style="display:flex;align-items:center;gap:12px;">
+        <span class="material-symbols-outlined icon-fill" style="color:var(--md-primary);font-size:32px;">coffee</span>
+        <h1 style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:20px;color:var(--md-primary);margin:0;">CAFE AROMA</h1>
+    </div>
+    <nav style="display:flex;align-items:center;gap:8px;">
+        <a href="{{ url_for('cliente.menu') }}" class="nav-item" style="padding:8px 16px;">
+            <span class="material-symbols-outlined" style="font-size:20px;">restaurant_menu</span> Menu
+        </a>
+        <a href="{{ url_for('cliente.resena') }}" class="nav-item active" style="padding:8px 16px;">
+            <span class="material-symbols-outlined" style="font-size:20px;">rate_review</span> Resenas
+        </a>
+    </nav>
+</header>
+
+<main style="max-width:600px;margin:0 auto;padding:32px 24px;">
+    <!-- Header -->
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:32px;">
+        <span class="material-symbols-outlined icon-fill" style="font-size:32px;color:var(--md-primary);">rate_review</span>
+        <div>
+            <h2 style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:28px;color:var(--md-on-surface);margin:0;">Deja tu Resena</h2>
+            <p style="font-size:14px;color:var(--md-on-surface-variant);margin:4px 0 0 0;">Cuéntanos como fue tu experiencia</p>
+        </div>
+    </div>
+
+    <!-- Review Form -->
+    <div class="card-outlined elevation-1" style="padding:32px;">
+        <form method="POST" style="display:flex;flex-direction:column;gap:24px;">
+            <!-- Product Select -->
+            <div>
+                <label style="display:block;font-weight:600;font-size:14px;color:var(--md-on-surface-variant);margin-bottom:8px;">Producto</label>
+                <select name="producto_id" required class="md-input" style="appearance:auto;">
+                    {% for prod in productos %}
+                    <option value="{{ prod.id }}">{{ prod.nombre }} - ${{ "%.2f"|format(prod.precio) }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Rating -->
+            <div>
+                <label style="display:block;font-weight:600;font-size:14px;color:var(--md-on-surface-variant);margin-bottom:8px;">Calificacion</label>
+                <div style="display:flex;gap:8px;">
+                    {% for i in range(1, 6) %}
+                    <label style="cursor:pointer;">
+                        <input type="radio" name="calificacion" value="{{ i }}" {{ 'checked' if i == 5 }} style="display:none;">
+                        <div class="rating-star" data-value="{{ i }}" style="width:48px;height:48px;border-radius:24px;border:2px solid var(--md-outline-variant);display:flex;align-items:center;justify-content:center;transition:all 0.2s;{{ 'background:var(--md-primary-container);border-color:var(--md-primary);' if i == 5 }}">
+                            <span class="material-symbols-outlined icon-fill" style="font-size:24px;color:{{ 'var(--md-primary)' if i <= 5 else 'var(--md-outline)' }};">star</span>
+                        </div>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Comment -->
+            <div>
+                <label style="display:block;font-weight:600;font-size:14px;color:var(--md-on-surface-variant);margin-bottom:8px;">Comentario</label>
+                <textarea name="comentario" rows="4" class="md-input" placeholder="Cuenta tu experiencia..." style="resize:vertical;"></textarea>
+            </div>
+
+            <!-- Submit -->
+            <button type="submit" class="btn-filled" style="padding:14px 32px;font-size:16px;align-self:stretch;">
+                <span class="material-symbols-outlined icon-fill" style="font-size:20px;">send</span>
+                Enviar Resena
+            </button>
+        </form>
+    </div>
+</main>
+
+<script>
+document.querySelectorAll('.rating-star').forEach(star => {
+    star.addEventListener('click', function() {
+        const val = parseInt(this.dataset.value);
+        document.querySelector(`input[name="calificacion"][value="${val}"]`).checked = true;
+        document.querySelectorAll('.rating-star').forEach((s, i) => {
+            const isSelected = i < val;
+            s.style.background = isSelected ? 'var(--md-primary-container)' : 'transparent';
+            s.style.borderColor = isSelected ? 'var(--md-primary)' : 'var(--md-outline-variant)';
+            s.querySelector('.material-symbols-outlined').style.color = isSelected ? 'var(--md-primary)' : 'var(--md-outline)';
+        });
+    });
+});
+</script>
+{% endblock %}

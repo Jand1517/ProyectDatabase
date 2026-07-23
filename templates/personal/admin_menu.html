@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+{% block title %}Admin Menu - Cafe Aroma{% endblock %}
+{% block body %}
+<header class="top-app-bar">
+    <div style="display:flex;align-items:center;gap:12px;">
+        <span class="material-symbols-outlined icon-fill" style="color:var(--md-primary);font-size:32px;">coffee</span>
+        <h1 style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:20px;color:var(--md-primary);margin:0;">CAFE AROMA</h1>
+    </div>
+    <nav style="display:flex;align-items:center;gap:8px;">
+        <a href="{{ url_for('personal.ordenes') }}" class="nav-item" style="padding:8px 16px;">
+            <span class="material-symbols-outlined" style="font-size:20px;">receipt_long</span> Ordenes
+        </a>
+        <a href="{{ url_for('personal.ventas') }}" class="nav-item" style="padding:8px 16px;">
+            <span class="material-symbols-outlined" style="font-size:20px;">bar_chart</span> Ventas
+        </a>
+        <a href="{{ url_for('personal.admin_menu') }}" class="nav-item active" style="padding:8px 16px;">
+            <span class="material-symbols-outlined" style="font-size:20px;">edit_note</span> Admin Menu
+        </a>
+        <div style="width:1px;height:24px;background:var(--md-outline-variant);margin:0 4px;"></div>
+        <a href="{{ url_for('personal.logout') }}" class="nav-item" style="padding:8px 16px;color:var(--md-error);">
+            <span class="material-symbols-outlined" style="font-size:20px;">logout</span> Salir
+        </a>
+    </nav>
+</header>
+
+<main style="max-width:1200px;margin:0 auto;padding:32px 24px;">
+    <!-- Header -->
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:32px;">
+        <div>
+            <h2 style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:28px;color:var(--md-on-surface);margin:0 0 8px 0;">Administrar Menu</h2>
+            <p style="font-size:14px;color:var(--md-on-surface-variant);margin:0;">Agrega, edita o elimina productos del menu</p>
+        </div>
+        <button onclick="openModal()" class="btn-filled">
+            <span class="material-symbols-outlined icon-fill" style="font-size:20px;">add</span>
+            Nuevo Producto
+        </button>
+    </div>
+
+    <!-- Products Table -->
+    <div class="card-outlined elevation-1" style="padding:0;overflow:hidden;">
+        <div style="overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;">
+                <thead>
+                    <tr style="background:var(--md-surface-container-low);">
+                        <th style="padding:14px 24px;text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:var(--md-on-surface-variant);font-weight:600;">ID</th>
+                        <th style="padding:14px 24px;text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:var(--md-on-surface-variant);font-weight:600;">Producto</th>
+                        <th style="padding:14px 24px;text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:var(--md-on-surface-variant);font-weight:600;">Categoria</th>
+                        <th style="padding:14px 24px;text-align:right;font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:var(--md-on-surface-variant);font-weight:600;">Precio</th>
+                        <th style="padding:14px 24px;text-align:center;font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:var(--md-on-surface-variant);font-weight:600;">Estado</th>
+                        <th style="padding:14px 24px;text-align:right;font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:var(--md-on-surface-variant);font-weight:600;">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for prod in productos %}
+                    <tr style="border-bottom:1px solid var(--md-outline-variant);{{ 'border-bottom:none;' if loop.last }}">
+                        <td style="padding:14px 24px;font-family:monospace;font-size:13px;color:var(--md-on-surface);">{{ prod.id }}</td>
+                        <td style="padding:14px 24px;">
+                            <div style="display:flex;align-items:center;gap:12px;">
+                                <div style="width:40px;height:40px;border-radius:10px;background:var(--md-primary-container);display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;">
+                                    {% if prod.imagen %}
+                                    <img src="{{ url_for('personal.uploaded_file', filename=prod.imagen) }}" style="width:100%;height:100%;object-fit:cover;">
+                                    {% else %}
+                                    <span class="material-symbols-outlined icon-fill" style="font-size:20px;color:var(--md-primary);">coffee</span>
+                                    {% endif %}
+                                </div>
+                                <div>
+                                    <span style="font-weight:600;font-size:14px;color:var(--md-on-surface);">{{ prod.nombre }}</span>
+                                    {% if prod.descripcion %}
+                                    <p style="font-size:12px;color:var(--md-on-surface-variant);margin:2px 0 0 0;">{{ prod.descripcion[:50] }}</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </td>
+                        <td style="padding:14px 24px;">
+                            <span style="background:var(--md-secondary-container);color:var(--md-on-secondary-container);font-size:11px;font-weight:600;padding:4px 10px;border-radius:100px;">{{ prod.categoria }}</span>
+                        </td>
+                        <td style="padding:14px 24px;text-align:right;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;color:var(--md-on-surface);">${{ "%.2f"|format(prod.precio) }}</td>
+                        <td style="padding:14px 24px;text-align:center;">
+                            {% if prod.disponible %}
+                            <span style="background:#D1FAE5;color:#065F46;font-size:11px;font-weight:600;padding:4px 10px;border-radius:100px;">Activo</span>
+                            {% else %}
+                            <span style="background:#FFDAD6;color:#410002;font-size:11px;font-weight:600;padding:4px 10px;border-radius:100px;">Inactivo</span>
+                            {% endif %}
+                        </td>
+                        <td style="padding:14px 24px;text-align:right;">
+                            <button onclick="deleteProducto({{ prod.id }})" style="width:36px;height:36px;border-radius:18px;border:none;background:transparent;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background 0.2s;" onmouseenter="this.style.background='var(--md-error-container)'" onmouseleave="this.style.background='transparent'">
+                                <span class="material-symbols-outlined" style="font-size:20px;color:var(--md-error);">delete</span>
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<!-- Modal Nuevo Producto -->
+<div id="modal" class="modal-blur" style="position:fixed;inset:0;align-items:center;justify-content:center;z-index:100;padding:16px;">
+    <div style="background:var(--md-surface-container-lowest);border-radius:28px;box-shadow:0 8px 32px rgba(0,0,0,.2);width:100%;max-width:480px;overflow:hidden;">
+        <!-- Modal Header -->
+        <div style="padding:24px 32px;border-bottom:1px solid var(--md-outline-variant);display:flex;align-items:center;gap:16px;">
+            <div style="width:48px;height:48px;border-radius:16px;background:var(--md-primary-container);display:flex;align-items:center;justify-content:center;">
+                <span class="material-symbols-outlined icon-fill" style="font-size:24px;color:var(--md-primary);">add</span>
+            </div>
+            <h3 style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:22px;color:var(--md-on-surface);margin:0;">Nuevo Producto</h3>
+        </div>
+        <!-- Modal Body -->
+        <form id="form-producto" style="padding:24px 32px;">
+            <div style="display:flex;flex-direction:column;gap:20px;">
+                <div>
+                    <label style="display:block;font-size:12px;font-weight:600;color:var(--md-on-surface-variant);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.06em;">Nombre</label>
+                    <input type="text" id="p-nombre" required class="md-input" placeholder="Ej: Capuchino">
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+                    <div>
+                        <label style="display:block;font-size:12px;font-weight:600;color:var(--md-on-surface-variant);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.06em;">Categoria</label>
+                        <select id="p-categoria" required class="md-input" style="appearance:auto;">
+                            {% for cat in categorias %}
+                            <option value="{{ cat.id }}">{{ cat.nombre }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label style="display:block;font-size:12px;font-weight:600;color:var(--md-on-surface-variant);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.06em;">Precio</label>
+                        <div style="position:relative;">
+                            <span style="position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--md-on-surface-variant);font-weight:600;">$</span>
+                            <input type="number" id="p-precio" step="0.01" min="0" required class="md-input" style="padding-left:32px;" placeholder="0.00">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <label style="display:block;font-size:12px;font-weight:600;color:var(--md-on-surface-variant);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.06em;">Descripcion</label>
+                    <textarea id="p-descripcion" rows="3" class="md-input" placeholder="Descripcion del producto..." style="resize:vertical;"></textarea>
+                </div>
+                <div>
+                    <label style="display:block;font-size:12px;font-weight:600;color:var(--md-on-surface-variant);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.06em;">Imagen del Producto</label>
+                    <div style="display:flex;gap:16px;align-items:flex-start;">
+                        <div id="img-preview" style="width:100px;height:100px;border-radius:12px;border:2px dashed var(--md-outline-variant);display:flex;align-items:center;justify-content:center;background:var(--md-surface-container-lowest);flex-shrink:0;overflow:hidden;">
+                            <span class="material-symbols-outlined" style="font-size:32px;color:var(--md-outline);">image</span>
+                        </div>
+                        <div style="flex:1;">
+                            <input type="file" id="p-imagen" accept="image/*" style="display:none;" onchange="previewImage(this)">
+                            <button type="button" onclick="document.getElementById('p-imagen').click()" class="btn-outlined" style="width:100%;justify-content:center;margin-bottom:8px;">
+                                <span class="material-symbols-outlined" style="font-size:18px;">upload</span> Seleccionar imagen
+                            </button>
+                            <p style="font-size:11px;color:var(--md-on-surface-variant);margin:0;">PNG, JPG, WEBP. Max 5MB.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Modal Actions -->
+            <div style="display:flex;gap:12px;margin-top:24px;padding-top:20px;border-top:1px solid var(--md-outline-variant);">
+                <button type="button" onclick="closeModal()" class="btn-outlined" style="flex:1;justify-content:center;">Cancelar</button>
+                <button type="submit" class="btn-filled" style="flex:1;justify-content:center;">
+                    <span class="material-symbols-outlined icon-fill" style="font-size:20px;">check</span> Guardar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+#modal { display: none; }
+#modal.show { display: flex; }
+</style>
+
+<script>
+function openModal() { document.getElementById('modal').classList.add('show'); }
+function closeModal() {
+    document.getElementById('modal').classList.remove('show');
+    document.getElementById('img-preview').innerHTML = '<span class="material-symbols-outlined" style="font-size:32px;color:var(--md-outline);">image</span>';
+    document.getElementById('p-imagen').value = '';
+}
+
+function previewImage(input) {
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            document.getElementById('img-preview').innerHTML = `<img src="${e.target.result}" style="width:100%;height:100%;object-fit:cover;">`;
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+document.getElementById('form-producto').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    let imagen = null;
+    const fileInput = document.getElementById('p-imagen');
+    if (fileInput.files && fileInput.files[0]) {
+        const formData = new FormData();
+        formData.append('file', fileInput.files[0]);
+        const uploadRes = await fetch('/personal/api/upload', { method: 'POST', body: formData });
+        const uploadData = await uploadRes.json();
+        if (uploadData.ok) imagen = uploadData.filename;
+    }
+    await fetch('/personal/api/producto', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            nombre: document.getElementById('p-nombre').value,
+            categoria_id: parseInt(document.getElementById('p-categoria').value),
+            precio: parseFloat(document.getElementById('p-precio').value),
+            descripcion: document.getElementById('p-descripcion').value,
+            imagen: imagen
+        })
+    });
+    location.reload();
+});
+
+async function deleteProducto(id) {
+    if (!confirm('Eliminar este producto permanentemente?')) return;
+    await fetch(`/personal/api/producto/${id}`, { method: 'DELETE' });
+    location.reload();
+}
+</script>
+{% endblock %}

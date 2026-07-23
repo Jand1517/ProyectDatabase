@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Ordenes - Cafe Aroma{% endblock %}
+{% block body %}
+<!-- Top App Bar -->
+<header class="top-app-bar">
+    <div style="display:flex;align-items:center;gap:12px;">
+        <span class="material-symbols-outlined icon-fill" style="color:var(--md-primary);font-size:32px;">coffee</span>
+        <h1 style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:20px;color:var(--md-primary);margin:0;">CAFE AROMA</h1>
+    </div>
+    <nav style="display:flex;align-items:center;gap:8px;">
+        <a href="{{ url_for('personal.ordenes') }}" class="nav-item active" style="padding:8px 16px;">
+            <span class="material-symbols-outlined" style="font-size:20px;">receipt_long</span> Ordenes
+        </a>
+        <a href="{{ url_for('personal.ventas') }}" class="nav-item" style="padding:8px 16px;">
+            <span class="material-symbols-outlined" style="font-size:20px;">bar_chart</span> Ventas
+        </a>
+        <a href="{{ url_for('personal.admin_menu') }}" class="nav-item" style="padding:8px 16px;">
+            <span class="material-symbols-outlined" style="font-size:20px;">edit_note</span> Admin Menu
+        </a>
+        <div style="width:1px;height:24px;background:var(--md-outline-variant);margin:0 4px;"></div>
+        <a href="{{ url_for('personal.logout') }}" class="nav-item" style="padding:8px 16px;color:var(--md-error);">
+            <span class="material-symbols-outlined" style="font-size:20px;">logout</span> Salir
+        </a>
+    </nav>
+</header>
+
+<main style="max-width:1200px;margin:0 auto;padding:32px 24px;">
+    <!-- Header -->
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:32px;">
+        <div>
+            <h2 style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:28px;color:var(--md-on-surface);margin:0 0 8px 0;">Ordenes</h2>
+            <div style="display:flex;align-items:center;gap:8px;">
+                <span class="badge" id="pending-badge">{{ pendientes }}</span>
+                <span style="font-size:14px;color:var(--md-on-surface-variant);">pendientes</span>
+            </div>
+        </div>
+        <!-- Filter Chips -->
+        <div style="display:flex;gap:8px;">
+            <a href="{{ url_for('personal.ordenes') }}" class="chip {{ 'active' if not request.args.get('estado') }}">Todas</a>
+            <a href="{{ url_for('personal.ordenes', estado='pendiente') }}" class="chip {{ 'active' if request.args.get('estado')=='pendiente' }}">
+                <span style="width:8px;height:8px;border-radius:4px;background:#F59E0B;"></span> Pendientes
+            </a>
+            <a href="{{ url_for('personal.ordenes', estado='preparando') }}" class="chip {{ 'active' if request.args.get('estado')=='preparando' }}">
+                <span style="width:8px;height:8px;border-radius:4px;background:#3B82F6;"></span> Preparando
+            </a>
+            <a href="{{ url_for('personal.ordenes', estado='listo') }}" class="chip {{ 'active' if request.args.get('estado')=='listo' }}">
+                <span style="width:8px;height:8px;border-radius:4px;background:#10B981;"></span> Listas
+            </a>
+        </div>
+    </div>
+
+    <!-- Orders Grid -->
+    {% if ordenes %}
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px;">
+        {% for orden in ordenes %}
+        <div class="card-outlined elevation-1" style="padding:0;overflow:hidden;">
+            <!-- Card Header -->
+            <div style="padding:16px 20px;border-bottom:1px solid var(--md-outline-variant);display:flex;justify-content:space-between;align-items:center;">
+                <div>
+                    <span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:14px;color:var(--md-on-surface);">Orden #{{ orden._id[:8] }}</span>
+                    <p style="font-size:12px;color:var(--md-on-surface-variant);margin:2px 0 0 0;">{{ orden.timestamp[:16] }}</p>
+                </div>
+                <span class="status-{{ orden.estado }}" style="padding:4px 12px;border-radius:100px;font-size:12px;font-weight:600;">
+                    {{ orden.estado|capitalize }}
+                </span>
+            </div>
+            <!-- Card Body -->
+            <div style="padding:16px 20px;">
+                {% for item in orden['items'] %}
+                <div style="display:flex;justify-content:space-between;padding:8px 0;{{ 'border-bottom:1px solid var(--md-outline-variant);' if not loop.last }}">
+                    <span style="font-size:14px;color:var(--md-on-surface);">{{ item.nombre }} <span style="color:var(--md-on-surface-variant);">x{{ item.cantidad }}</span></span>
+                    <span style="font-weight:600;font-size:14px;">${{ "%.2f"|format(item.precio * item.cantidad) }}</span>
+                </div>
+                {% endfor %}
+                <div style="display:flex;justify-content:space-between;align-items:center;padding-top:12px;margin-top:8px;border-top:2px solid var(--md-outline-variant);">
+                    <span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:18px;color:var(--md-primary);">${{ "%.2f"|format(orden.total) }}</span>
+                    <span style="font-size:12px;color:var(--md-on-surface-variant);text-transform:uppercase;letter-spacing:0.05em;">{{ orden.metodo_pago }}</span>
+                </div>
+            </div>
+            <!-- Card Actions -->
+            <div style="padding:12px 20px;border-top:1px solid var(--md-outline-variant);background:var(--md-surface-container-lowest);">
+                {% if orden.estado == 'pendiente' %}
+                <button onclick="updateStatus('{{ orden._id }}', 'preparando')" class="btn-filled" style="width:100%;justify-content:center;background:var(--md-secondary);padding:10px;">
+                    <span class="material-symbols-outlined" style="font-size:20px;">play_arrow</span> Preparar
+                </button>
+                {% elif orden.estado == 'preparando' %}
+                <button onclick="updateStatus('{{ orden._id }}', 'listo')" class="btn-filled" style="width:100%;justify-content:center;background:#10B981;padding:10px;">
+                    <span class="material-symbols-outlined icon-fill" style="font-size:20px;">check_circle</span> Marcar Listo
+                </button>
+                {% elif orden.estado == 'listo' %}
+                <button onclick="updateStatus('{{ orden._id }}', 'pagada')" class="btn-filled" style="width:100%;justify-content:center;padding:10px;">
+                    <span class="material-symbols-outlined icon-fill" style="font-size:20px;">payments</span> Marcar Pagado
+                </button>
+                {% else %}
+                <div style="text-align:center;padding:8px;color:var(--md-on-surface-variant);font-size:13px;">
+                    <span class="material-symbols-outlined" style="font-size:18px;vertical-align:middle;">check</span> Completada
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="card-outlined" style="text-align:center;padding:80px 24px;">
+        <span class="material-symbols-outlined" style="font-size:80px;color:var(--md-outline-variant);display:block;margin-bottom:16px;">receipt_long</span>
+        <h3 style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:20px;color:var(--md-on-surface);margin:0 0 8px 0;">No hay ordenes</h3>
+        <p style="font-size:14px;color:var(--md-on-surface-variant);margin:0;">{% if request.args.get('estado') %}No hay ordenes con estado "{{ request.args.get('estado') }}"{% else %}Las ordenes apareceran aqui cuando los clientes hagan pedidos{% endif %}</p>
+    </div>
+    {% endif %}
+</main>
+
+<script>
+async function updateStatus(orderId, newStatus) {
+    await fetch(`/personal/api/order/${orderId}/status`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({estado: newStatus})
+    });
+    location.reload();
+}
+</script>
+{% endblock %}

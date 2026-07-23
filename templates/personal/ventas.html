@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Ventas - Cafe Aroma{% endblock %}
+{% block body %}
+<header class="top-app-bar">
+    <div style="display:flex;align-items:center;gap:12px;">
+        <span class="material-symbols-outlined icon-fill" style="color:var(--md-primary);font-size:32px;">coffee</span>
+        <h1 style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:20px;color:var(--md-primary);margin:0;">CAFE AROMA</h1>
+    </div>
+    <nav style="display:flex;align-items:center;gap:8px;">
+        <a href="{{ url_for('personal.ordenes') }}" class="nav-item" style="padding:8px 16px;">
+            <span class="material-symbols-outlined" style="font-size:20px;">receipt_long</span> Ordenes
+        </a>
+        <a href="{{ url_for('personal.ventas') }}" class="nav-item active" style="padding:8px 16px;">
+            <span class="material-symbols-outlined" style="font-size:20px;">bar_chart</span> Ventas
+        </a>
+        <a href="{{ url_for('personal.admin_menu') }}" class="nav-item" style="padding:8px 16px;">
+            <span class="material-symbols-outlined" style="font-size:20px;">edit_note</span> Admin Menu
+        </a>
+        <div style="width:1px;height:24px;background:var(--md-outline-variant);margin:0 4px;"></div>
+        <a href="{{ url_for('personal.logout') }}" class="nav-item" style="padding:8px 16px;color:var(--md-error);">
+            <span class="material-symbols-outlined" style="font-size:20px;">logout</span> Salir
+        </a>
+    </nav>
+</header>
+
+<main style="max-width:1200px;margin:0 auto;padding:32px 24px;">
+    <!-- Header -->
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:32px;">
+        <span class="material-symbols-outlined icon-fill" style="font-size:32px;color:var(--md-primary);">bar_chart</span>
+        <div>
+            <h2 style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:28px;color:var(--md-on-surface);margin:0;">Resumen de Ventas</h2>
+            <p style="font-size:14px;color:var(--md-on-surface-variant);margin:4px 0 0 0;">Dia de hoy</p>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-bottom:32px;">
+        <!-- Total Ventas -->
+        <div class="card-filled elevation-1" style="padding:24px;">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+                <div style="width:40px;height:40px;border-radius:12px;background:var(--md-primary-container);display:flex;align-items:center;justify-content:center;">
+                    <span class="material-symbols-outlined icon-fill" style="font-size:24px;color:var(--md-primary);">payments</span>
+                </div>
+                <span style="font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:var(--md-on-surface-variant);font-weight:600;">Total Ventas</span>
+            </div>
+            <p style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:32px;color:var(--md-primary);margin:0;">${{ "%.2f"|format(ventas.total) }}</p>
+        </div>
+
+        <!-- Ordenes -->
+        <div class="card-filled elevation-1" style="padding:24px;">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+                <div style="width:40px;height:40px;border-radius:12px;background:var(--md-secondary-container);display:flex;align-items:center;justify-content:center;">
+                    <span class="material-symbols-outlined icon-fill" style="font-size:24px;color:var(--md-secondary);">receipt_long</span>
+                </div>
+                <span style="font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:var(--md-on-surface-variant);font-weight:600;">Ordenes</span>
+            </div>
+            <p style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:32px;color:var(--md-secondary);margin:0;">{{ ventas.count }}</p>
+        </div>
+
+        <!-- Ticket Promedio -->
+        <div class="card-filled elevation-1" style="padding:24px;">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+                <div style="width:40px;height:40px;border-radius:12px;background:var(--md-secondary-container);display:flex;align-items:center;justify-content:center;">
+                    <span class="material-symbols-outlined icon-fill" style="font-size:24px;color:var(--md-tertiary);">trending_up</span>
+                </div>
+                <span style="font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:var(--md-on-surface-variant);font-weight:600;">Ticket Promedio</span>
+            </div>
+            <p style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:32px;color:var(--md-tertiary);margin:0;">${{ "%.2f"|format(ventas.total / ventas.count if ventas.count > 0 else 0) }}</p>
+        </div>
+    </div>
+
+    <!-- History Table -->
+    <div class="card-outlined elevation-1" style="padding:0;overflow:hidden;">
+        <div style="background:var(--md-surface-container);padding:16px 24px;border-bottom:1px solid var(--md-outline-variant);">
+            <h3 style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:16px;color:var(--md-on-surface);margin:0;">Historial de Ventas</h3>
+        </div>
+        {% if ordenes %}
+        <table style="width:100%;border-collapse:collapse;">
+            <thead>
+                <tr style="background:var(--md-surface-container-low);">
+                    <th style="padding:14px 24px;text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:var(--md-on-surface-variant);font-weight:600;">ID</th>
+                    <th style="padding:14px 24px;text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:var(--md-on-surface-variant);font-weight:600;">Hora</th>
+                    <th style="padding:14px 24px;text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:var(--md-on-surface-variant);font-weight:600;">Metodo</th>
+                    <th style="padding:14px 24px;text-align:right;font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:var(--md-on-surface-variant);font-weight:600;">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for orden in ordenes %}
+                <tr style="border-bottom:1px solid var(--md-outline-variant);{{ 'border-bottom:none;' if loop.last }}">
+                    <td style="padding:14px 24px;font-family:monospace;font-size:13px;color:var(--md-on-surface);">{{ orden._id[:8] }}</td>
+                    <td style="padding:14px 24px;font-size:14px;color:var(--md-on-surface);">{{ orden.timestamp[:16] }}</td>
+                    <td style="padding:14px 24px;font-size:14px;color:var(--md-on-surface);text-transform:capitalize;">{{ orden.metodo_pago }}</td>
+                    <td style="padding:14px 24px;text-align:right;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;color:var(--md-primary);">${{ "%.2f"|format(orden.total) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div style="text-align:center;padding:60px 24px;">
+            <span class="material-symbols-outlined" style="font-size:60px;color:var(--md-outline-variant);display:block;margin-bottom:12px;">receipt_long</span>
+            <p style="font-size:14px;color:var(--md-on-surface-variant);margin:0;">No hay ventas registradas hoy</p>
+        </div>
+        {% endif %}
+    </div>
+</main>
+{% endblock %}

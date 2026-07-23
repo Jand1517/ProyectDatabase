@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Carrito - Cafe Aroma{% endblock %}
+{% block body %}
+<!-- Top App Bar -->
+<header class="top-app-bar">
+    <div style="display:flex;align-items:center;gap:12px;">
+        <span class="material-symbols-outlined icon-fill" style="color:var(--md-primary);font-size:32px;">coffee</span>
+        <h1 style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:20px;color:var(--md-primary);margin:0;">CAFE AROMA</h1>
+    </div>
+    <nav style="display:flex;align-items:center;gap:8px;">
+        <a href="{{ url_for('cliente.menu') }}" class="nav-item" style="padding:8px 16px;">
+            <span class="material-symbols-outlined" style="font-size:20px;">restaurant_menu</span> Menu
+        </a>
+        <a href="{{ url_for('cliente.carrito') }}" class="nav-item active" style="padding:8px 16px;">
+            <span class="material-symbols-outlined" style="font-size:20px;">shopping_cart</span> Carrito
+        </a>
+    </nav>
+</header>
+
+<main style="max-width:800px;margin:0 auto;padding:32px 24px;">
+    <!-- Header -->
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:32px;">
+        <span class="material-symbols-outlined icon-fill" style="font-size:32px;color:var(--md-primary);">shopping_cart</span>
+        <div>
+            <h2 style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:28px;color:var(--md-on-surface);margin:0;">Tu Carrito</h2>
+            <p style="font-size:14px;color:var(--md-on-surface-variant);margin:4px 0 0 0;">Revisa tu pedido antes de confirmar</p>
+        </div>
+    </div>
+
+    {% if carrito and carrito['items']|length > 0 %}
+    <!-- Cart Items -->
+    <div class="card-outlined elevation-1" style="padding:0;overflow:hidden;margin-bottom:24px;">
+        <div style="background:var(--md-surface-container);padding:16px 24px;border-bottom:1px solid var(--md-outline-variant);">
+            <h3 style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:16px;color:var(--md-on-surface);margin:0;">Productos</h3>
+        </div>
+        {% for item in carrito['items'] %}
+        <div style="display:flex;align-items:center;padding:16px 24px;border-bottom:1px solid var(--md-outline-variant);{{ 'border-bottom:none;' if loop.last }}">
+            <!-- Product Icon -->
+            <div style="width:48px;height:48px;border-radius:12px;background:var(--md-primary-container);display:flex;align-items:center;justify-content:center;margin-right:16px;flex-shrink:0;">
+                <span class="material-symbols-outlined icon-fill" style="font-size:24px;color:var(--md-primary);">coffee</span>
+            </div>
+            <!-- Product Info -->
+            <div style="flex-grow:1;">
+                <h4 style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:16px;color:var(--md-on-surface);margin:0;">{{ item.nombre }}</h4>
+                <p style="font-size:13px;color:var(--md-on-surface-variant);margin:2px 0 0 0;">${{ "%.2f"|format(item.precio) }} c/u</p>
+            </div>
+            <!-- Quantity Controls -->
+            <div style="display:flex;align-items:center;gap:8px;margin-right:24px;">
+                <button onclick="updateQty({{ item.producto_id }}, {{ item.cantidad - 1 }})" style="width:32px;height:32px;border-radius:16px;border:1px solid var(--md-outline-variant);background:var(--md-surface);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.2s;">
+                    <span class="material-symbols-outlined" style="font-size:18px;color:var(--md-on-surface-variant);">remove</span>
+                </button>
+                <span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:16px;min-width:32px;text-align:center;">{{ item.cantidad }}</span>
+                <button onclick="updateQty({{ item.producto_id }}, {{ item.cantidad + 1 }})" style="width:32px;height:32px;border-radius:16px;border:1px solid var(--md-outline-variant);background:var(--md-surface);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.2s;">
+                    <span class="material-symbols-outlined" style="font-size:18px;color:var(--md-on-surface-variant);">add</span>
+                </button>
+            </div>
+            <!-- Subtotal -->
+            <div style="text-align:right;min-width:80px;">
+                <span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:16px;color:var(--md-primary);">${{ "%.2f"|format(item.precio * item.cantidad) }}</span>
+            </div>
+            <!-- Remove -->
+            <button onclick="updateQty({{ item.producto_id }}, 0)" style="width:36px;height:36px;border-radius:18px;border:none;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;margin-left:8px;transition:background 0.2s;" onmouseenter="this.style.background='var(--md-error-container)'" onmouseleave="this.style.background='transparent'">
+                <span class="material-symbols-outlined" style="font-size:20px;color:var(--md-error);">delete</span>
+            </button>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Total & Payment -->
+    <div class="card-filled elevation-2" style="padding:24px;margin-bottom:24px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
+            <span style="font-size:16px;color:var(--md-on-surface-variant);">Total</span>
+            <span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:32px;color:var(--md-primary);">${{ "%.2f"|format(carrito['total']) }}</span>
+        </div>
+        <form method="POST" action="{{ url_for('cliente.confirmar') }}" style="display:flex;gap:12px;">
+            <select name="metodo_pago" style="flex:1;padding:14px 16px;border-radius:12px;border:1px solid var(--md-outline);background:var(--md-surface-container-lowest);font-family:'Work Sans',sans-serif;font-size:14px;color:var(--md-on-surface);outline:none;cursor:pointer;">
+                <option value="efectivo">Efectivo</option>
+                <option value="tarjeta">Tarjeta</option>
+            </select>
+            <button type="submit" class="btn-filled" style="flex:2;padding:14px 32px;font-size:16px;">
+                <span class="material-symbols-outlined icon-fill" style="font-size:20px;">check_circle</span>
+                Confirmar Pedido
+            </button>
+        </form>
+    </div>
+
+    {% else %}
+    <!-- Empty Cart -->
+    <div class="card-outlined" style="text-align:center;padding:80px 24px;">
+        <span class="material-symbols-outlined" style="font-size:80px;color:var(--md-outline-variant);display:block;margin-bottom:16px;">shopping_cart</span>
+        <h3 style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:20px;color:var(--md-on-surface);margin:0 0 8px 0;">Tu carrito esta vacio</h3>
+        <p style="font-size:14px;color:var(--md-on-surface-variant);margin:0 0 24px 0;">Agrega productos del menu para comenzar tu pedido</p>
+        <a href="{{ url_for('cliente.menu') }}" class="btn-filled" style="text-decoration:none;">
+            <span class="material-symbols-outlined" style="font-size:20px;">restaurant_menu</span>
+            Ver Menu
+        </a>
+    </div>
+    {% endif %}
+</main>
+
+<script>
+async function updateQty(productoId, qty) {
+    await fetch('/api/cart/update', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({producto_id: productoId, cantidad: qty})
+    });
+    location.reload();
+}
+</script>
+{% endblock %}

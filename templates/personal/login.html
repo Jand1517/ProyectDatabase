@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Admin Login - Cafe Aroma{% endblock %}
+{% block body %}
+<div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:var(--md-surface);">
+    <!-- Login Card -->
+    <div class="card-outlined elevation-2" style="width:100%;max-width:400px;padding:40px 32px;text-align:center;">
+        <!-- Logo -->
+        <div style="width:80px;height:80px;border-radius:40px;background:var(--md-primary-container);display:flex;align-items:center;justify-content:center;margin:0 auto 24px;">
+            <span class="material-symbols-outlined icon-fill" style="font-size:40px;color:var(--md-primary);">lock</span>
+        </div>
+
+        <h1 style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:24px;color:var(--md-on-surface);margin:0 0 8px 0;">Area de Administracion</h1>
+        <p style="font-size:14px;color:var(--md-on-surface-variant);margin:0 0 32px 0;">Ingresa la contrasena para acceder</p>
+
+        {% if error %}
+        <div style="background:var(--md-error-container);color:var(--md-on-error-container);padding:12px 16px;border-radius:12px;margin-bottom:24px;display:flex;align-items:center;gap:8px;">
+            <span class="material-symbols-outlined" style="font-size:20px;">error</span>
+            <span style="font-size:14px;font-weight:500;">{{ error }}</span>
+        </div>
+        {% endif %}
+
+        <form method="POST" style="display:flex;flex-direction:column;gap:20px;">
+            <div>
+                <label style="display:block;font-size:12px;font-weight:600;color:var(--md-on-surface-variant);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.06em;">Contrasena</label>
+                <div style="position:relative;">
+                    <span class="material-symbols-outlined" style="position:absolute;left:16px;top:50%;transform:translateY(-50%);font-size:20px;color:var(--md-on-surface-variant);">key</span>
+                    <input type="password" name="password" required class="md-input" placeholder="Ingresa la contrasena" style="padding-left:48px;">
+                </div>
+            </div>
+
+            <button type="submit" class="btn-filled" style="width:100%;padding:14px;font-size:16px;justify-content:center;">
+                <span class="material-symbols-outlined icon-fill" style="font-size:20px;">login</span>
+                Entrar
+            </button>
+        </form>
+
+        <a href="{{ url_for('cliente.menu') }}" style="display:inline-flex;align-items:center;gap:6px;margin-top:20px;font-size:14px;color:var(--md-primary);text-decoration:none;font-weight:500;">
+            <span class="material-symbols-outlined" style="font-size:18px;">arrow_back</span>
+            Volver a la tienda
+        </a>
+    </div>
+
+    <!-- Footer -->
+    <p style="margin-top:32px;font-size:12px;color:var(--md-on-surface-variant);">&copy; 2026 Cafe Aroma</p>
+</div>
+{% endblock %}
